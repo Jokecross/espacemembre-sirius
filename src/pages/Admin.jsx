@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { lienContrat } from '../lib/contrat.js'
 import { FORMULE_SKOOL } from '../lib/marque.js'
 import Contenu from './Contenu.jsx'
 import WorkshopAdmin from './WorkshopAdmin.jsx'
@@ -91,12 +90,9 @@ function Invitations({ admin }) {
   const [label, setLabel] = useState('')
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(null)
-  const [contrats, setContrats] = useState({})
   const [dernier, setDernier] = useState(null)
 
   async function load() {
-    const { data: ct } = await supabase.from('contrats').select('token, prenom, nom, signe_at')
-    setContrats(Object.fromEntries((ct || []).map((x) => [x.token, x])))
     const [{ data: p }, { data: i }] = await Promise.all([
       supabase.from('plans').select('code, label, rank').order('rank'),
       supabase
@@ -140,16 +136,13 @@ function Invitations({ admin }) {
     }
   }
 
-  // Un client venu du Skool n'a pas de contrat de garantie.
-  const sansContrat = (token) => invites.find((i) => i.token === token)?.plan_code === FORMULE_SKOOL
-
   function linkFor(token) {
     return `${window.location.origin}/bienvenue/${token}`
   }
 
   function copy(token, quoi = 'lien') {
-    const texte = quoi === 'contrat' ? lienContrat(token)
-      : quoi === 'message' ? `Bienvenue dans le programme ! Voici ton accès : ${linkFor(token)}\n\nEt ton contrat de garantie « Premier client en 7 jours », déjà signé par Anthony, à signer de ton côté : ${lienContrat(token)}`
+    const texte = quoi === 'message'
+      ? `Bienvenue dans le programme ! Voici ton accès : ${linkFor(token)}`
       : linkFor(token)
     navigator.clipboard.writeText(texte)
     setCopied(`${quoi}:${token}`)
@@ -189,36 +182,19 @@ function Invitations({ admin }) {
         </form>
       </div>
 
-      {dernier && sansContrat(dernier) && (
+      {dernier && (
         <div className="carte-phare mt-5">
-          <h2 className="text-[20px]">Client Skool : le workshop seul</h2>
+          <h2 className="text-[20px]">Lien copié : envoie-le au client</h2>
           <p className="mt-1.5 max-w-[60ch] text-sm">
-            Le lien est copié : envoie-le au client. Il crée son compte et retrouve son workshop de 7 jours.
-            Ses modules vidéo sont sur Skool, et il n'a pas de contrat de garantie à signer.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" onClick={() => copy(dernier)} className="btn">
-              {copied === `lien:${dernier}` ? '✓ Lien copié' : 'Copier le lien d\'accès'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {dernier && !sansContrat(dernier) && (
-        <div className="carte-phare mt-5">
-          <h2 className="text-[20px]">Le contrat de garantie</h2>
-          <p className="mt-1.5 max-w-[60ch] text-sm">
-            Envoie-le au client avec son lien d'accès : il est déjà signé par Anthony, le client le signe avec son doigt
-            en une minute. Tu vois dans la liste quand c'est fait.
+            Il crée son compte avec ce lien et arrive directement dans son espace membre, avec sa formule.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <button type="button" onClick={() => copy(dernier, 'message')} className="btn">
-              {copied === `message:${dernier}` ? '✓ Message copié' : 'Copier le message (accès + contrat)'}
+              {copied === `message:${dernier}` ? '✓ Message copié' : 'Copier le message'}
             </button>
-            <button type="button" onClick={() => copy(dernier, 'contrat')} className="btn-ghost">
-              {copied === `contrat:${dernier}` ? '✓ Lien copié' : 'Copier le lien du contrat'}
+            <button type="button" onClick={() => copy(dernier)} className="btn-ghost">
+              {copied === `lien:${dernier}` ? '✓ Lien copié' : 'Copier le lien seul'}
             </button>
-            <a href={lienContrat(dernier)} target="_blank" rel="noopener" className="btn-ghost">Voir le contrat</a>
           </div>
         </div>
       )}
@@ -234,7 +210,6 @@ function Invitations({ admin }) {
               {admin && <th className="px-5 py-3 font-extrabold">Par</th>}
               <th className="px-5 py-3 font-extrabold">État</th>
               <th className="px-5 py-3 font-extrabold">Lien</th>
-              <th className="px-5 py-3 font-extrabold">Contrat</th>
             </tr>
           </thead>
           <tbody>
@@ -272,25 +247,12 @@ function Invitations({ admin }) {
                       </button>
                     )}
                   </td>
-                  <td className="px-5 py-3">
-                    {i.plan_code === FORMULE_SKOOL ? (
-                      <span className="text-muted">Pas de contrat</span>
-                    ) : contrats[i.token] ? (
-                      <a href={lienContrat(i.token)} target="_blank" rel="noopener" className="font-bold text-success hover:underline">
-                        ✓ signé le {new Date(contrats[i.token].signe_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
-                      </a>
-                    ) : (
-                      <button onClick={() => copy(i.token, 'contrat')} className="font-bold text-navy hover:underline">
-                        {copied === `contrat:${i.token}` ? '✓ copié' : 'Copier le contrat'}
-                      </button>
-                    )}
-                  </td>
                 </tr>
               )
             })}
             {!invites.length && (
               <tr>
-                <td colSpan={admin ? 6 : 5} className="px-5 py-6 text-center text-muted">
+                <td colSpan={admin ? 5 : 4} className="px-5 py-6 text-center text-muted">
                   Aucune invitation pour l'instant.
                 </td>
               </tr>
