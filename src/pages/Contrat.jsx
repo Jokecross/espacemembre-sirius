@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
-import { ARTICLES, ARTICLES_V1, EDITEUR } from '../lib/contrat.js'
+import { EDITEUR, articlesDe, promesseDe } from '../lib/contrat.js'
 import Monogramme from '../components/Monogramme.jsx'
 import Signature from '../components/Signature.jsx'
 
@@ -76,7 +76,7 @@ export default function Contrat() {
             <Monogramme />
             <div>
               <h1 className="text-[22px] text-white sm:text-[28px]">Contrat de garantie</h1>
-              <p className="text-[13px] font-semibold text-[#C9CACB]">Premier client en 7 jours, ou tes 9,99 € remboursés</p>
+              <p className="text-[13px] font-semibold text-[#C9CACB]">{promesseDe(c)}</p>
             </div>
           </div>
         </div>
@@ -104,7 +104,7 @@ export default function Contrat() {
             )}
           </div>
 
-          {(c.version === 1 ? ARTICLES_V1 : ARTICLES).map(([titre, texte], i) => (
+          {articlesDe(c).map(([titre, texte], i) => (
             <div key={titre}>
               <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-navy">
                 <span className="text-accent-light">Article {i + 1}</span> · {titre}

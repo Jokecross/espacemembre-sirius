@@ -17,8 +17,9 @@ export const ARTICLES_V1 = [
   ['Les limites', "La garantie porte uniquement sur les 9,99 € de la réservation. Elle ne couvre ni l'abonnement, ni les contenus, ni le coaching. Pour le reste, les conditions générales de vente de Sirius s'appliquent (iamoneyclub-starter.com/legal)."],
 ]
 
-/* Version 2 : les contrats signés à partir du 12/11/2026. */
-export const ARTICLES = [
+/* Version 2 : les contrats signés à partir du 12/11/2026, quand l'appel
+   coûtait 9,99 €. */
+export const ARTICLES_V2 = [
   ['Objet', "Le Client rejoint le programme d'Anthony Sirius à la date d'entrée indiquée ci-dessus. Ce contrat définit la garantie « Premier client en 7 jours »."],
   ['La garantie', "Si, 7 jours après sa date d'entrée, le Client n'a pas signé son premier client, Sirius lui rembourse les 9,99 € payés pour réserver son appel, à condition qu'il remplisse les conditions de l'article 4."],
   ['Le premier client', 'Une personne ou une entreprise qui a accepté, par écrit ou par paiement, de payer le Client pour une prestation.'],
@@ -27,5 +28,19 @@ export const ARTICLES = [
   ['Le remboursement', 'Il est fait par Whop, sur le moyen de paiement utilisé, dans les 14 jours qui suivent la demande.'],
   ['Les limites', "La garantie porte uniquement sur les 9,99 € de la réservation. Elle ne couvre ni l'abonnement, ni les contenus, ni le coaching, et ne garantit aucun résultat. Pour le reste, les conditions générales de vente de Sirius s'appliquent (iamoneyclub-starter.com/legal)."],
 ]
+
+/* Depuis le 16/12/2026, l'appel coûte 4,99 €. Un client peut signer après le
+   changement en ayant payé 9,99 € : le contrat parle donc du montant payé,
+   sans chiffre. Mêmes conditions que la version 2. */
+export const FIN_DU_9_99 = '2026-12-16T15:59:00Z'
+export const ARTICLES = ARTICLES_V2.map(([titre, texte]) => [titre, texte
+  .replace('les 9,99 € payés pour réserver son appel', 'le montant payé pour réserver son appel')
+  .replace('sur les 9,99 € de la réservation', 'sur le montant payé pour la réservation')])
+
+/* Un contrat signé garde pour toujours le texte qu'il portait. */
+const ancien = (c) => !!c.signe_at && new Date(c.signe_at) < new Date(FIN_DU_9_99)
+export const articlesDe = (c) => (c.version === 1 ? ARTICLES_V1 : ancien(c) ? ARTICLES_V2 : ARTICLES)
+export const promesseDe = (c) =>
+  `Premier client en 7 jours, ou ${ancien(c) ? 'tes 9,99 € remboursés' : 'ton appel remboursé'}`
 
 export const lienContrat = (token) => `${window.location.origin}/contrat/${token}`

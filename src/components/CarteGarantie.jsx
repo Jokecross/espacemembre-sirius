@@ -84,7 +84,7 @@ export default function CarteGarantie() {
       <>
         <h2 className="text-[22px]">Ta demande de remboursement est enregistrée</h2>
         <p className="mt-1.5 text-[14.5px]">
-          Demandée le {new Date(g.demande_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}. Tes 9,99 € te sont remboursés
+          Demandée le {new Date(g.demande_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}. Le montant payé pour ton appel t’est remboursé
           par Whop sur ton moyen de paiement, dans les 14 jours.
         </p>
       </>
@@ -92,7 +92,7 @@ export default function CarteGarantie() {
   } else {
     corps = (
       <>
-        <h2 className="text-[22px]">Ta garantie : <span className="mot-cle">9,99 € remboursés</span></h2>
+        <h2 className="text-[22px]">Ta garantie : <span className="mot-cle">ton appel remboursé</span></h2>
         <p className="mt-1.5 text-[14.5px]">
           {g.eligible
             ? 'Tu remplis les conditions. Tu peux demander ton remboursement.'
